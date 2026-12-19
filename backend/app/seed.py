@@ -163,17 +163,9 @@ def seed_database(db: Session, *, force_in_prod: bool = False) -> dict:
             True,
             ["Design Systems", "World History", "Typography"],
         ),
-        (
-            "maya_learner",
-            "maya@lumenfeed.dev",
-            "Maya Kapoor",
-            "Curious builder learning physics, AI, and design 10 minutes a day.",
-            False,
-            ["AI", "Psychology", "Visual Design"],
-        ),
     ]
     users = {}
-    pw_hash = hash_password("demo1234")
+    pw_hash = hash_password("CurioCreator#2026")
     for username, email, display, bio, is_creator, areas in creators_data:
         u = User(
             username=username,
@@ -190,10 +182,6 @@ def seed_database(db: Session, *, force_in_prod: bool = False) -> dict:
         db.add(u)
         users[username] = u
     db.flush()
-
-    # Demo learner interests
-    for cat_slug in ["science-universe", "tech-innovation", "psychology-behaviour", "arts-design"]:
-        db.add(UserInterest(user_id=users["maya_learner"].id, category_id=categories[cat_slug].id, preference_weight=1.0))
 
     # 6. Multi-format Educational Lessons
     lessons_seed = [
@@ -705,7 +693,7 @@ def seed_database(db: Session, *, force_in_prod: bool = False) -> dict:
     db.add(
         LessonComment(
             lesson_id=gps_lesson.id,
-            user_id=users["maya_learner"].id,
+            user_id=users["prof_arjun"].id,
             body="Wild that a few microseconds per day adds up to 11 km of drift!",
         )
     )

@@ -214,7 +214,7 @@ export function DiscoverPage() {
           <img src="/icon.svg" alt="Curio" className="h-10 w-10 rounded-xl shadow" />
           <div>
             <span className="block text-xl font-extrabold leading-none tracking-tight">Curio</span>
-            <span className="mt-0.5 block text-[11px] font-medium opacity-60">
+            <span className="text-muted mt-0.5 block text-[11px] font-medium">
               Explore things that interest you.
             </span>
           </div>
@@ -374,7 +374,7 @@ export function DiscoverPage() {
             <button
               type="button"
               onClick={() => setSearchResults(null)}
-              className="text-xs font-bold text-[#D5F45A]"
+              className="text-xs font-bold text-[#6D28D9] dark:text-[#D5F45A]"
             >
               Back
             </button>
@@ -401,7 +401,7 @@ export function DiscoverPage() {
                   key={lesson.id}
                   type="button"
                   onClick={() => setReelOpenLessonId(lesson.id)}
-                  className="relative aspect-[3/4] overflow-hidden rounded-[24px] text-left"
+                  className="relative aspect-[3/4] overflow-hidden rounded-[24px] bg-black text-left text-white"
                 >
                   <ReelVideoCanvas lesson={lesson} active={false} compact />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/35" />

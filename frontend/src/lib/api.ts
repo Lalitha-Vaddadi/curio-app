@@ -1,5 +1,5 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api'
-const TOKEN_KEY = 'lumenfeed_token'
+const TOKEN_KEY = 'curio_auth_token'
 
 export class ApiError extends Error {
   status: number

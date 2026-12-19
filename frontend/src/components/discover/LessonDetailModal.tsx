@@ -215,15 +215,15 @@ export function LessonDetailModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-center bg-black/80 backdrop-blur-md">
-      <div className="relative flex h-full w-full max-w-[430px] flex-col overflow-y-auto bg-[#0B0A0F] pb-10 text-white">
-        {/* Top Floating Buttons (Image 2 Left Screen) */}
+    <div className="fixed inset-0 z-50 flex justify-center bg-black/75 backdrop-blur-md">
+      <div className="relative flex h-full w-full max-w-[430px] flex-col overflow-y-auto bg-[#F4F1FA] pb-10 text-[#141218] dark:bg-[#0B0A0F] dark:text-white">
+        {/* Top Floating Buttons */}
         <div className="pointer-events-none fixed top-4 z-50 flex w-full max-w-[430px] items-center justify-between px-4">
           <button
             type="button"
             onClick={onClose}
             aria-label="Back"
-            className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-xl"
+            className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-xl"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -231,7 +231,7 @@ export function LessonDetailModal({
             type="button"
             onClick={() => onOpenSave(lesson)}
             aria-label="Save lesson"
-            className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur-xl"
+            className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/45 text-white backdrop-blur-xl"
           >
             <Bookmark className={`h-5 w-5 ${lesson.is_saved ? 'fill-[#D5F45A] text-[#D5F45A]' : ''}`} />
           </button>
@@ -244,22 +244,19 @@ export function LessonDetailModal({
         <div className="space-y-5 px-5 pt-5">
           <div>
             <h2 className="text-[26px] font-bold leading-tight tracking-tight">{lesson.title}</h2>
-            <p className="mt-2 text-[15px] leading-snug text-white/65">
-              {lesson.description}
-            </p>
+            <p className="text-muted mt-2 text-[15px] leading-snug">{lesson.description}</p>
 
-            {/* Expandable Full Lesson Reading */}
             <button
               type="button"
               onClick={() => setExpandedText((e) => !e)}
-              className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#CFA8FA]"
+              className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-[#6D28D9] dark:text-[#CFA8FA]"
             >
               {expandedText ? 'Hide notes' : 'Read full lesson'}
               {expandedText ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </button>
 
             {expandedText && (
-              <div className="mt-3 space-y-2.5 rounded-2xl bg-white/[0.06] p-4 text-[15px] leading-relaxed text-white/85">
+              <div className="glass-card mt-3 space-y-2.5 rounded-2xl p-4 text-[15px] leading-relaxed">
                 {lesson.body_markdown.split('\n\n').map((para, idx) => (
                   <p key={idx}>{para.replace(/\*\*/g, '')}</p>
                 ))}
@@ -267,7 +264,6 @@ export function LessonDetailModal({
             )}
           </div>
 
-          {/* Creator Row (By Daniel Reed • 4.9 ★ style) */}
           <div className="flex items-center justify-between">
             <button
               type="button"
@@ -280,26 +276,25 @@ export function LessonDetailModal({
               <img
                 src={lesson.creator.avatar_url}
                 alt={lesson.creator.display_name}
-                className="h-10 w-10 rounded-full border border-white/15"
+                className="h-10 w-10 rounded-full border border-black/15 dark:border-white/15"
               />
               <div>
-                <p className="text-xs text-white/50">By</p>
+                <p className="text-muted text-xs">By</p>
                 <p className="text-base font-semibold leading-tight">{lesson.creator.display_name}</p>
               </div>
             </button>
-            <div className="flex items-center gap-1 text-sm font-bold text-amber-300">
-              <span className="capitalize text-white/80">{lesson.difficulty}</span>
-              <Star className="h-4 w-4 fill-amber-300" />
+            <div className="flex items-center gap-1 text-sm font-bold text-amber-500 dark:text-amber-300">
+              <span className="capitalize opacity-85">{lesson.difficulty}</span>
+              <Star className="h-4 w-4 fill-current" />
             </div>
           </div>
 
-          {/* Quick Actions */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => onToggleLike(lesson.id)}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold ${
-                lesson.is_liked ? 'bg-rose-500/25 text-rose-300' : 'bg-white/10 text-white'
+                lesson.is_liked ? 'bg-rose-500/20 text-rose-600 dark:text-rose-300' : 'pill-muted'
               }`}
             >
               <Heart className={`h-4 w-4 ${lesson.is_liked ? 'fill-current' : ''}`} />
@@ -308,7 +303,7 @@ export function LessonDetailModal({
             <button
               type="button"
               onClick={() => onShare(lesson.id)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-4 py-2.5 text-sm font-semibold text-white"
+              className="pill-muted inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold"
             >
               <Share2 className="h-4 w-4" />
               Share
@@ -323,17 +318,16 @@ export function LessonDetailModal({
             </button>
           </div>
 
-          {/* Concepts Section (Image 2 Left Screen List Rows) */}
           {lesson.concepts.length > 0 && (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold">Concepts</h3>
-                <span className="text-sm text-white/50">{lesson.concepts.length}</span>
+                <span className="text-muted text-sm">{lesson.concepts.length}</span>
               </div>
               {lesson.concepts.map((c) => (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3.5"
+                  className="glass-card flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5"
                 >
                   <button
                     type="button"
@@ -343,18 +337,18 @@ export function LessonDetailModal({
                     }}
                     className="flex min-w-0 flex-1 items-center gap-3 text-left"
                   >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-black">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#141218] text-white dark:bg-white dark:text-black">
                       <Layers className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
                       <p className="truncate text-base font-semibold">{c.title}</p>
-                      <p className="truncate text-xs text-white/55">{c.topic_name}</p>
+                      <p className="text-muted truncate text-xs">{c.topic_name}</p>
                     </div>
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenSave(lesson, c)}
-                    className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[#D5F45A]"
+                    className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-[#6D28D9] dark:text-[#D5F45A]"
                   >
                     Save <ChevronRight className="h-4 w-4" />
                   </button>

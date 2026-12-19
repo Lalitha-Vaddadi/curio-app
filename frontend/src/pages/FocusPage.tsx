@@ -175,8 +175,8 @@ export function FocusPage() {
             <div
               className={`flex h-11 w-11 items-center justify-center rounded-full text-xs font-extrabold ${
                 day.isToday
-                  ? 'border-[3px] border-[#D5F45A] bg-[#D5F45A]/20 shadow-[0_0_16px_rgba(213,244,90,0.35)]'
-                  : 'border-2 border-black/15 bg-black/[0.04] opacity-60 dark:border-white/15 dark:bg-white/[0.04]'
+                  ? 'border-[3px] border-[#6D28D9] bg-[#D5F45A] text-[#111115] shadow-[0_0_14px_rgba(213,244,90,0.45)] dark:border-[#D5F45A] dark:bg-[#D5F45A]/20 dark:text-white'
+                  : 'border-2 border-[#D5CDE6] bg-white text-[#524B66] dark:border-white/15 dark:bg-white/[0.04] dark:text-white/55'
               }`}
             >
               {day.isToday ? `${summary?.completed_sessions || 0}/3` : day.dateNum}

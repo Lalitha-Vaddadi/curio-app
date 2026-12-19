@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Eye, EyeOff, MailCheck } from 'lucide-react'
+import { Eye, EyeOff, MailCheck, Moon, Sun } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 
 export function AuthPage() {
   const { login, register, verifyEmail, resendVerification, devVerificationCode } = useAuth()
-  const { dark } = useTheme()
+  const { dark, toggleDark } = useTheme()
 
   const [mode, setMode] = useState<'login' | 'register' | 'verify'>('login')
   const [identifier, setIdentifier] = useState('')
@@ -77,18 +77,23 @@ export function AuthPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#07060A]">
+    <div className={`min-h-screen w-full ${dark ? 'bg-[#07060A]' : 'bg-[#EAE4F5]'}`}>
       <div
         className={`mx-auto flex min-h-screen w-full max-w-[430px] flex-col justify-center px-5 py-8 shadow-2xl ${
           dark ? 'aura-bg text-white' : 'aura-bg-light text-[#141218]'
         }`}
       >
-        <div className="mb-7 flex items-center gap-3.5">
-          <img src="/icon.svg" alt="Curio" className="h-14 w-14 rounded-2xl shadow-lg" />
-          <div>
-            <h1 className="text-[34px] font-extrabold leading-none tracking-tight">Curio</h1>
-            <p className="mt-1 text-sm font-medium opacity-70">Explore things that interest you.</p>
+        <div className="mb-7 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3.5">
+            <img src="/icon.svg" alt="Curio" className="h-14 w-14 rounded-2xl shadow-lg" />
+            <div>
+              <h1 className="text-[34px] font-extrabold leading-none tracking-tight">Curio</h1>
+              <p className="text-muted mt-1 text-sm font-medium">Explore things that interest you.</p>
+            </div>
           </div>
+          <button type="button" onClick={toggleDark} aria-label="Toggle theme" className="icon-btn shrink-0">
+            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
         </div>
 
         <div className="glass-card rounded-[30px] p-5 shadow-xl">
@@ -288,19 +293,6 @@ export function AuthPage() {
                   {submitting ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
                 </button>
               </form>
-
-              {mode === 'login' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIdentifier('maya_learner')
-                    setPassword('demo1234')
-                  }}
-                  className="mt-3 w-full rounded-full border border-black/15 py-2.5 text-xs font-bold opacity-75 hover:opacity-100 dark:border-white/15"
-                >
-                  Try Demo Learner (maya_learner)
-                </button>
-              )}
             </>
           )}
         </div>

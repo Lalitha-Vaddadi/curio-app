@@ -9,11 +9,14 @@
   }
 
   body {
-    @apply bg-[#07060A] text-white transition-colors duration-200;
+    background-color: #07060a;
+    color: #ffffff;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   html:not(.dark) body {
-    @apply bg-[#EAE6F3] text-[#141218];
+    background-color: #e8e2f4;
+    color: #141218;
   }
 }
 
@@ -23,14 +26,16 @@
     radial-gradient(120% 55% at 15% 0%, rgba(214, 152, 255, 0.36) 0%, rgba(183, 86, 178, 0.16) 35%, rgba(11, 10, 15, 0) 70%),
     radial-gradient(90% 45% at 85% 4%, rgba(251, 176, 146, 0.28) 0%, rgba(154, 91, 219, 0.12) 40%, rgba(11, 10, 15, 0) 75%),
     #0b0a0f;
+  color: #ffffff;
 }
 
-/* Clean warm editorial light mode with soft lavender & peach top aura */
+/* Crisp warm editorial light mode with soft lavender & peach top aura */
 .aura-bg-light {
   background:
-    radial-gradient(120% 45% at 15% 0%, rgba(196, 155, 255, 0.32) 0%, rgba(255, 255, 255, 0) 65%),
-    radial-gradient(95% 40% at 88% 2%, rgba(253, 186, 140, 0.28) 0%, rgba(255, 255, 255, 0) 60%),
-    #f6f4fa;
+    radial-gradient(120% 42% at 15% 0%, rgba(196, 155, 255, 0.28) 0%, rgba(244, 241, 250, 0) 65%),
+    radial-gradient(95% 38% at 88% 2%, rgba(253, 186, 140, 0.24) 0%, rgba(244, 241, 250, 0) 60%),
+    #f4f1fa;
+  color: #141218;
 }
 
 /* Subtle notebook grid for Library folders (Inspiration Image 3) */
@@ -43,45 +48,117 @@
 
 html:not(.dark) .library-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(20, 18, 24, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20, 18, 24, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgba(20, 18, 24, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 18, 24, 0.06) 1px, transparent 1px);
   background-size: 36px 36px;
 }
 
-/* Theme-aware glass surfaces & controls */
+/* Theme-aware cards, sheets, inputs, and buttons (explicit properties for guaranteed Light Mode contrast) */
 .glass-card {
-  @apply border border-white/15 bg-white/[0.07] text-white backdrop-blur-xl;
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  backdrop-filter: blur(20px);
 }
 html:not(.dark) .glass-card {
-  @apply border-black/10 bg-white/85 text-[#141218] shadow-sm backdrop-blur-xl;
+  background-color: #ffffff;
+  border: 1px solid #d7cfe8;
+  color: #141218;
+  box-shadow: 0 6px 22px rgba(24, 18, 42, 0.07);
 }
 
 .sheet-panel {
-  @apply border border-white/15 bg-[#17151E] text-white;
+  background-color: #17151e;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
 }
 html:not(.dark) .sheet-panel {
-  @apply border-black/10 bg-[#FFFFFF] text-[#141218];
+  background-color: #ffffff;
+  border: 1px solid #d7cfe8;
+  color: #141218;
+  box-shadow: 0 -10px 35px rgba(20, 18, 24, 0.16);
 }
 
 .input-field {
-  @apply w-full rounded-2xl border border-white/15 bg-black/35 px-4 py-3 text-base text-white placeholder-white/45 outline-none focus:border-[#D5F45A];
+  width: 100%;
+  border-radius: 1rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(0, 0, 0, 0.35);
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  color: #ffffff;
+  outline: none;
 }
+.input-field::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
+.input-field:focus {
+  border-color: #d5f45a;
+}
+
 html:not(.dark) .input-field {
-  @apply border-black/15 bg-[#F2EFF8] text-[#141218] placeholder-[#6E697A] focus:border-[#7E3AF2];
+  border: 1.5px solid #c9bfdf;
+  background-color: #f8f6fc;
+  color: #141218;
+}
+html:not(.dark) .input-field::placeholder {
+  color: #6b637d;
+}
+html:not(.dark) .input-field:focus {
+  border-color: #6d28d9;
+  background-color: #ffffff;
 }
 
 .icon-btn {
-  @apply flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-xl transition hover:bg-white/20;
+  display: flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  backdrop-filter: blur(16px);
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
+.icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
 html:not(.dark) .icon-btn {
-  @apply border-black/10 bg-white/85 text-[#141218] shadow-sm hover:bg-white;
+  border: 1px solid #d5cde6;
+  background-color: #ffffff;
+  color: #141218;
+  box-shadow: 0 2px 8px rgba(20, 18, 24, 0.08);
+}
+html:not(.dark) .icon-btn:hover {
+  background-color: #f3effa;
 }
 
 .pill-muted {
-  @apply bg-white/10 text-white/85 transition hover:bg-white/15;
+  background-color: rgba(255, 255, 255, 0.11);
+  color: rgba(255, 255, 255, 0.88);
+  transition: background-color 0.15s ease;
 }
+.pill-muted:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
 html:not(.dark) .pill-muted {
-  @apply bg-[#EAE5F4] text-[#2A2438] hover:bg-[#DFD8EE];
+  background-color: #e6dff4;
+  border: 1px solid #d3c9e8;
+  color: #1d1829;
+}
+html:not(.dark) .pill-muted:hover {
+  background-color: #d9d0ec;
+}
+
+.text-muted {
+  color: rgba(255, 255, 255, 0.65);
+}
+html:not(.dark) .text-muted {
+  color: #524b66;
 }
 
 .no-scrollbar::-webkit-scrollbar {

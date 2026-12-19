@@ -175,7 +175,7 @@ export function CreatorProfilePage() {
                   key={lesson.id}
                   type="button"
                   onClick={() => setReelOpenLessonId(lesson.id)}
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-black text-left"
+                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-black text-left text-white"
                 >
                   <ReelVideoCanvas lesson={lesson} active={false} compact />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
