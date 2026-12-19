@@ -52,9 +52,12 @@ Initialize a Git repository inside `c:\Users\lalit\study app` (make sure `.env` 
    - Optional AI Tutor: set `AI_PROVIDER=gemini` and `GEMINI_API_KEY=<key>` (or leave `fallback`)
 4. Deploy and copy your Render URL (e.g. `https://curio-api.onrender.com`).
 5. Verify health: open `https://curio-api.onrender.com/api/ready` → `{"status":"ready","storage":"s3"}`.
-6. **Seed initial categories, topics & starter lessons once** via Render Shell:
-   ```bash
-   python -m app.seed --allow-initial-seed
+6. **Seed initial categories, topics & starter lessons once** from your PC (Render's free tier does not include an interactive Shell, so run this once locally pointing at your Neon URL):
+   ```powershell
+   cd "c:\Users\lalit\study app\backend"
+   $env:DATABASE_URL="postgresql+psycopg://USER:PASSWORD@HOST/neondb?sslmode=require"
+   .\.venv\Scripts\alembic.exe upgrade head
+   .\.venv\Scripts\python.exe -m app.seed --allow-initial-seed
    ```
 
 *(Optional anti-sleep tip: Render's free tier sleeps after 15 minutes of inactivity; a free monitor like cron-job.org pinging `/api/health` every 10 minutes keeps it warm.)*
