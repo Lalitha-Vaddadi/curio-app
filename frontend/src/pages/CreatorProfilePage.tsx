@@ -92,12 +92,7 @@ export function CreatorProfilePage() {
   return (
     <div className="space-y-4 pt-1">
       <header className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          aria-label="Back"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 backdrop-blur-xl"
-        >
+        <button type="button" onClick={() => navigate(-1)} aria-label="Back" className="icon-btn">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <span className="text-sm font-bold">@{username}</span>
@@ -109,17 +104,17 @@ export function CreatorProfilePage() {
       ) : error || !data ? (
         <ErrorState message={error || 'Profile unavailable'} onRetry={() => void loadCreator()} />
       ) : (
-        <div className="relative overflow-hidden rounded-[32px] border border-white/15 bg-[#121017] p-5 shadow-2xl">
+        <div className="glass-card relative overflow-hidden rounded-[32px] p-5 shadow-2xl">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3.5">
               <img
                 src={data.creator.avatar_url}
                 alt={data.creator.display_name}
-                className="h-16 w-16 rounded-full border-2 border-white/30"
+                className="h-16 w-16 rounded-full border-2 border-black/15 dark:border-white/30"
               />
               <div>
                 <h1 className="text-[26px] font-extrabold leading-tight">{data.creator.display_name}</h1>
-                <p className="text-xs text-white/60">@{data.creator.username}</p>
+                <p className="text-xs opacity-60">@{data.creator.username}</p>
               </div>
             </div>
 
@@ -128,9 +123,7 @@ export function CreatorProfilePage() {
                 type="button"
                 onClick={() => void handleToggleFollow()}
                 className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold ${
-                  data.creator.is_following
-                    ? 'bg-white/15 text-white'
-                    : 'bg-[#D5F45A] text-[#111115]'
+                  data.creator.is_following ? 'pill-muted' : 'bg-[#D5F45A] text-[#111115]'
                 }`}
               >
                 {data.creator.is_following ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
@@ -139,27 +132,27 @@ export function CreatorProfilePage() {
             )}
           </div>
 
-          {data.bio && <p className="mt-3 text-sm text-white/75">{data.bio}</p>}
+          {data.bio && <p className="mt-3 text-sm opacity-75">{data.bio}</p>}
 
-          <div className="mt-4 grid grid-cols-3 gap-2 border-y border-white/10 py-3 text-left">
+          <div className="mt-4 grid grid-cols-3 gap-2 border-y border-black/10 py-3 text-left dark:border-white/10">
             <div>
               <p className="text-xl font-extrabold">{data.creator.follower_count}</p>
-              <p className="text-xs text-white/55">Followers</p>
+              <p className="text-xs opacity-55">Followers</p>
             </div>
             <div>
               <p className="text-xl font-extrabold">{data.lessons.length}</p>
-              <p className="text-xs text-white/55">Creations</p>
+              <p className="text-xs opacity-55">Creations</p>
             </div>
             <div>
               <p className="text-xl font-extrabold">{data.public_collections.length}</p>
-              <p className="text-xs text-white/55">Folders</p>
+              <p className="text-xs opacity-55">Folders</p>
             </div>
           </div>
 
           {data.creator.expertise_areas.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {data.creator.expertise_areas.map((area) => (
-                <span key={area} className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
+                <span key={area} className="pill-muted rounded-full px-3 py-1 text-xs font-semibold">
                   @{area.toLowerCase().replace(/\s+/g, '')}
                 </span>
               ))}

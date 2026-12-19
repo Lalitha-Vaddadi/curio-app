@@ -130,6 +130,8 @@ class AuthResponse(BaseModel):
     token_type: str = "bearer"
     user: UserProfile
     verification_required: bool = False
+    email_sent: bool = False
+    email_delivery_configured: bool = False
     dev_verification_code: Optional[str] = None
 
 

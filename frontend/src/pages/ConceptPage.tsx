@@ -29,12 +29,7 @@ export function ConceptPage() {
 
   return (
     <div className="space-y-5 pt-1">
-      <button
-        type="button"
-        onClick={() => navigate(-1)}
-        aria-label="Back"
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 backdrop-blur-xl"
-      >
+      <button type="button" onClick={() => navigate(-1)} aria-label="Back" className="icon-btn h-11 w-11">
         <ArrowLeft className="h-5 w-5" />
       </button>
 
@@ -45,11 +40,11 @@ export function ConceptPage() {
       ) : (
         <>
           <section className="glass-card rounded-[28px] p-5">
-            <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-[#CFA8FA]">
+            <span className="pill-muted rounded-full px-3 py-1 text-xs font-bold text-[#6D28D9] dark:text-[#CFA8FA]">
               {data.concept.topic_name}
             </span>
             <h1 className="mt-3 text-[28px] font-extrabold leading-tight">{data.concept.title}</h1>
-            <p className="mt-2.5 text-base leading-relaxed text-white/80">
+            <p className="mt-2.5 text-base leading-relaxed opacity-80">
               {data.concept.key_takeaway || data.concept.explanation}
             </p>
 
@@ -85,9 +80,9 @@ export function ConceptPage() {
                 >
                   <div>
                     <p className="text-base font-bold">{rel.target_title}</p>
-                    <p className="text-xs capitalize text-white/55">{rel.relation_type.replace(/_/g, ' ')}</p>
+                    <p className="text-xs capitalize opacity-55">{rel.relation_type.replace(/_/g, ' ')}</p>
                   </div>
-                  <ChevronRight className="h-5 w-5 text-white/45" />
+                  <ChevronRight className="h-5 w-5 opacity-45" />
                 </button>
               ))}
             </section>
@@ -104,7 +99,7 @@ export function ConceptPage() {
                   className="glass-card flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left"
                 >
                   <span className="truncate pr-3 text-base font-bold">{l.title}</span>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-white/45" />
+                  <ChevronRight className="h-5 w-5 shrink-0 opacity-45" />
                 </button>
               ))}
             </section>

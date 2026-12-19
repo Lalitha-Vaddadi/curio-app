@@ -243,7 +243,7 @@ export function LibraryPage() {
             type="button"
             onClick={() => setShowNewModal(true)}
             aria-label="Create new folder"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition hover:bg-[#D5F45A] hover:text-[#111115]"
+            className="icon-btn hover:bg-[#D5F45A] hover:text-[#111115]"
           >
             <Plus className="h-5 w-5" />
           </button>
@@ -262,9 +262,7 @@ export function LibraryPage() {
             type="button"
             onClick={() => setTab(t.id as typeof tab)}
             className={`rounded-full px-4 py-2 text-sm font-bold transition ${
-              tab === t.id
-                ? 'bg-[#D5F45A] text-[#111115]'
-                : 'bg-white/10 text-white/80 backdrop-blur-md'
+              tab === t.id ? 'bg-[#D5F45A] text-[#111115] shadow-sm' : 'pill-muted'
             }`}
           >
             {t.label}
@@ -332,7 +330,7 @@ export function LibraryPage() {
                     >
                       <div className={`h-12 w-12 shrink-0 rounded-xl bg-gradient-to-br ${pal.thumbBg}`} />
                       <div className="min-w-0">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#CFA8FA]">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#6D28D9] dark:text-[#CFA8FA]">
                           {si.concept ? 'Concept' : 'Lesson'}
                         </span>
                         <p className="truncate text-base font-bold">{title}</p>
@@ -349,7 +347,7 @@ export function LibraryPage() {
                         })
                       }
                       aria-label="Ask AI"
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#CFA8FA]"
+                      className="icon-btn shrink-0 text-[#6D28D9] dark:text-[#CFA8FA]"
                     >
                       <Sparkles className="h-4 w-4" />
                     </button>
@@ -377,7 +375,7 @@ export function LibraryPage() {
                   className="min-w-0 flex-1 text-left"
                 >
                   <p className="truncate text-base font-bold">{item.lesson.title}</p>
-                  <p className="text-xs text-white/60">
+                  <p className="text-xs opacity-60">
                     {item.completed ? 'Completed' : `${item.progress_percent}%`} • {item.lesson.topic_name}
                   </p>
                 </button>
@@ -385,7 +383,7 @@ export function LibraryPage() {
                   type="button"
                   onClick={() => void handleDeleteHistory(item.id)}
                   aria-label="Remove history"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-rose-300"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -397,18 +395,11 @@ export function LibraryPage() {
 
       {/* New Folder Sheet */}
       {showNewModal && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-md">
-          <form
-            onSubmit={handleCreateCollection}
-            className="w-full max-w-[430px] space-y-4 rounded-t-[32px] border border-white/15 bg-[#17151E] p-5 text-white shadow-2xl"
-          >
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-md">
+          <form onSubmit={handleCreateCollection} className="sheet-panel w-full max-w-[430px] space-y-4 rounded-t-[32px] p-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold">New Folder</h3>
-              <button
-                type="button"
-                onClick={() => setShowNewModal(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"
-              >
+              <button type="button" onClick={() => setShowNewModal(false)} className="icon-btn h-9 w-9">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -419,9 +410,9 @@ export function LibraryPage() {
               value={newColName}
               onChange={(e) => setNewColName(e.target.value)}
               placeholder="Folder name (e.g. Astronomy)"
-              className="w-full rounded-2xl border border-white/15 bg-black/35 px-4 py-3 text-base text-white placeholder-white/40 outline-none focus:border-[#D5F45A]"
+              className="input-field"
             />
-            <label className="flex items-center gap-2 text-sm text-white/75">
+            <label className="flex items-center gap-2 text-sm opacity-75">
               <input
                 type="checkbox"
                 checked={newColPublic}
@@ -441,8 +432,8 @@ export function LibraryPage() {
 
       {/* Folder Detail Drawer */}
       {activeFolder && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-md">
-          <div className="max-h-[85vh] w-full max-w-[430px] overflow-y-auto rounded-t-[32px] border border-white/15 bg-[#17151E] p-5 text-white shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 backdrop-blur-md">
+          <div className="sheet-panel max-h-[85vh] w-full max-w-[430px] overflow-y-auto rounded-t-[32px] p-5 shadow-2xl">
             <div className="mb-4 flex items-center justify-between gap-2">
               {editingName ? (
                 <div className="flex flex-1 items-center gap-2">
@@ -450,7 +441,7 @@ export function LibraryPage() {
                     type="text"
                     value={renameText}
                     onChange={(e) => setRenameText(e.target.value)}
-                    className="flex-1 rounded-xl border border-[#D5F45A] bg-black/40 px-3 py-1.5 text-base font-bold outline-none"
+                    className="input-field flex-1 py-1.5 font-bold"
                   />
                   <button
                     type="button"
@@ -463,7 +454,7 @@ export function LibraryPage() {
               ) : (
                 <div>
                   <h3 className="text-xl font-extrabold">{activeFolder.name}</h3>
-                  <p className="text-xs text-white/60">{activeFolder.item_count} items</p>
+                  <p className="text-xs opacity-60">{activeFolder.item_count} items</p>
                 </div>
               )}
 
@@ -471,7 +462,7 @@ export function LibraryPage() {
                 <button
                   type="button"
                   onClick={() => void handleToggleVisibility(activeFolder)}
-                  className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold"
+                  className="pill-muted rounded-full px-3 py-1.5 text-xs font-semibold"
                 >
                   {activeFolder.visibility === 'public' ? 'Public' : 'Private'}
                 </button>
@@ -482,7 +473,7 @@ export function LibraryPage() {
                     setRenameText(activeFolder.name)
                   }}
                   aria-label="Rename folder"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"
+                  className="icon-btn h-9 w-9"
                 >
                   <Pencil className="h-4 w-4" />
                 </button>
@@ -490,7 +481,7 @@ export function LibraryPage() {
                   type="button"
                   onClick={() => void handleDeleteCollection(activeFolder.id)}
                   aria-label="Delete folder"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-500/20 text-rose-300"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-500/15 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -501,7 +492,7 @@ export function LibraryPage() {
                     setEditingName(false)
                   }}
                   aria-label="Close folder"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"
+                  className="icon-btn h-9 w-9"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -509,7 +500,7 @@ export function LibraryPage() {
             </div>
 
             {activeFolder.items.length === 0 ? (
-              <p className="py-8 text-center text-sm text-white/60">No items inside yet.</p>
+              <p className="py-8 text-center text-sm opacity-60">No items inside yet.</p>
             ) : (
               <div className="space-y-2.5">
                 {activeFolder.items.map((ci) => {
@@ -519,7 +510,7 @@ export function LibraryPage() {
                   return (
                     <div
                       key={ci.id}
-                      className="flex items-center justify-between gap-2 rounded-2xl bg-white/[0.06] p-3.5"
+                      className="flex items-center justify-between gap-2 rounded-2xl bg-black/[0.04] p-3.5 dark:bg-white/[0.06]"
                     >
                       <button
                         type="button"
@@ -530,7 +521,7 @@ export function LibraryPage() {
                         }}
                         className="min-w-0 flex-1 text-left"
                       >
-                        <span className="text-[11px] font-bold uppercase text-[#CFA8FA]">
+                        <span className="text-[11px] font-bold uppercase text-[#6D28D9] dark:text-[#CFA8FA]">
                           {si.concept ? 'Concept' : 'Lesson'}
                         </span>
                         <p className="truncate text-base font-bold">{title}</p>
@@ -541,7 +532,7 @@ export function LibraryPage() {
                           <select
                             defaultValue=""
                             onChange={(e) => void handleMoveItem(activeFolder.id, si.id, e.target.value)}
-                            className="rounded-xl bg-black/40 px-2 py-1.5 text-xs text-white"
+                            className="input-field w-auto rounded-xl px-2 py-1.5 text-xs"
                           >
                             <option value="" disabled>
                               Move
@@ -557,7 +548,7 @@ export function LibraryPage() {
                           type="button"
                           onClick={() => void handleRemoveFromCollection(activeFolder.id, si.id)}
                           aria-label="Remove"
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-rose-300"
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-500/15 text-rose-600 dark:bg-white/10 dark:text-rose-300"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

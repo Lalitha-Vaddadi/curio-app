@@ -4,9 +4,9 @@ import React from 'react'
 export function SkeletonCard() {
   return (
     <div className="glass-card animate-pulse rounded-[28px] p-5">
-      <div className="mb-3 h-6 w-2/3 rounded-lg bg-white/10" />
-      <div className="mb-4 h-4 w-full rounded-lg bg-white/10" />
-      <div className="h-36 w-full rounded-2xl bg-white/10" />
+      <div className="mb-3 h-6 w-2/3 rounded-lg bg-black/10 dark:bg-white/10" />
+      <div className="mb-4 h-4 w-full rounded-lg bg-black/10 dark:bg-white/10" />
+      <div className="h-36 w-full rounded-2xl bg-black/10 dark:bg-white/10" />
     </div>
   )
 }
@@ -24,7 +24,7 @@ export function EmptyState({
 }) {
   return (
     <div className="glass-card flex flex-col items-center justify-center rounded-[28px] px-6 py-10 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-[#D5F45A]">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D5F45A] text-[#111115]">
         {icon}
       </div>
       <h3 className="text-lg font-bold">{title}</h3>
@@ -42,7 +42,7 @@ export function ErrorState({
   onRetry?: () => void
 }) {
   return (
-    <div className="rounded-[24px] border border-rose-400/30 bg-rose-500/15 p-5 text-rose-100 backdrop-blur-xl">
+    <div className="rounded-[24px] border border-rose-500/35 bg-rose-500/15 p-5 text-rose-900 backdrop-blur-xl dark:text-rose-100">
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" />
         <div className="flex-1">

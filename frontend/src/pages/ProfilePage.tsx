@@ -6,7 +6,6 @@ import {
   BarChart3,
   CheckCircle2,
   Eye,
-  EyeOff,
   Heart,
   LogOut,
   MailCheck,
@@ -38,22 +37,10 @@ import type {
 } from '../types/api'
 
 export function ProfilePage() {
-  const { user, devVerificationCode, login, register, verifyEmail, resendVerification, logout, setUser, refreshUser } = useAuth()
+  const { user, emailDeliveryConfigured, devVerificationCode, verifyEmail, resendVerification, logout, setUser, refreshUser } = useAuth()
   const { dark, toggleDark } = useTheme()
   const { openTutor } = useTutor()
   const navigate = useNavigate()
-
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
-  const [identifier, setIdentifier] = useState('')
-  const [username, setUsername] = useState('')
-  const [email, setEmail] = useState('')
-  const [displayName, setDisplayName] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [verificationCode, setVerificationCode] = useState('')
-  const [verifyMsg, setVerifyMsg] = useState<string | null>(null)
-  const [authError, setAuthError] = useState<string | null>(null)
-  const [submitting, setSubmitting] = useState(false)
 
   const [categories, setCategories] = useState<Category[]>([])
   const [stats, setStats] = useState<ProfileStatsResponse | null>(null)
@@ -69,6 +56,10 @@ export function ProfilePage() {
   const [difficulty, setDifficulty] = useState<'beginner' | 'intermediate' | 'advanced'>('intermediate')
   const [selectedInterests, setSelectedInterests] = useState<string[]>([])
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
+
+  const [verificationCode, setVerificationCode] = useState('')
+  const [verifyMsg, setVerifyMsg] = useState<string | null>(null)
+  const [verifyErr, setVerifyErr] = useState<string | null>(null)
 
   const [reelOpenLessonId, setReelOpenLessonId] = useState<string | null>(null)
   const [detailLesson, setDetailLesson] = useState<LessonCard | null>(null)
@@ -105,23 +96,10 @@ export function ProfilePage() {
     void loadUserExtras()
   }, [user?.id, user?.username])
 
-  const handleAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setAuthError(null)
-    setSubmitting(true)
-    try {
-      if (authMode === 'login') await login(identifier, password)
-      else await register(username, email, password, displayName)
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Sign in failed')
-    } finally {
-      setSubmitting(false)
-    }
-  }
+  if (!user) return null
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!user) return
     setSaveMessage(null)
     await apiRequest<UserProfile>('/users/me', {
       method: 'PATCH',
@@ -140,7 +118,20 @@ export function ProfilePage() {
     window.setTimeout(() => {
       setSaveMessage(null)
       setShowEditSheet(false)
-    }, 700)
+    }, 600)
+  }
+
+  const handleVerifySubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setVerifyErr(null)
+    setVerifyMsg(null)
+    try {
+      await verifyEmail(user.email, verificationCode.trim())
+      setVerificationCode('')
+      setVerifyMsg('Email verified!')
+    } catch (err) {
+      setVerifyErr(err instanceof Error ? err.message : 'Verification failed')
+    }
   }
 
   const toggleInterest = (catId: string) => {
@@ -166,200 +157,6 @@ export function ProfilePage() {
     updateLessonInCreations(lessonId, (l) => ({ ...l, share_count: res.share_count }))
   }
 
-  const usernameValid = /^[a-zA-Z][a-zA-Z0-9._]{2,23}$/.test(username.trim()) && !/[._]{2}/.test(username) && !/[._]$/.test(username)
-  const pwRules = {
-    len: password.length >= 8,
-    upper: /[A-Z]/.test(password),
-    lower: /[a-z]/.test(password),
-    num: /\d/.test(password),
-    special: /[^A-Za-z0-9]/.test(password),
-  }
-  const passwordStrong = Object.values(pwRules).every(Boolean)
-
-  const handleVerifySubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!user) return
-    setVerifyMsg(null)
-    setAuthError(null)
-    setSubmitting(true)
-    try {
-      await verifyEmail(user.email, verificationCode.trim())
-      setVerificationCode('')
-      setVerifyMsg('Email verified!')
-    } catch (err) {
-      setAuthError(err instanceof Error ? err.message : 'Verification failed')
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  if (!user) {
-    return (
-      <div className="space-y-6 pt-2">
-        <div className="flex items-center gap-3">
-          <img src="/icon.svg" alt="Curio" className="h-12 w-12 rounded-2xl shadow" />
-          <div>
-            <h1 className="text-[30px] font-extrabold leading-none tracking-tight">Curio</h1>
-            <p className="mt-1 text-xs font-medium text-white/65">Explore things that interest you.</p>
-          </div>
-        </div>
-
-        <div className="glass-card rounded-[28px] p-5">
-          <div className="mb-4 flex rounded-full bg-black/30 p-1">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode('login')
-                setAuthError(null)
-              }}
-              className={`flex-1 rounded-full py-2 text-sm font-bold ${
-                authMode === 'login' ? 'bg-[#D5F45A] text-[#111115]' : 'text-white/65'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode('register')
-                setAuthError(null)
-              }}
-              className={`flex-1 rounded-full py-2 text-sm font-bold ${
-                authMode === 'register' ? 'bg-[#D5F45A] text-[#111115]' : 'text-white/65'
-              }`}
-            >
-              Create Account
-            </button>
-          </div>
-
-          <form onSubmit={handleAuthSubmit} className="space-y-3">
-            {authMode === 'login' ? (
-              <>
-                <input
-                  type="text"
-                  required
-                  autoComplete="username"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="Username or email"
-                  className="w-full rounded-2xl border border-white/15 bg-black/35 px-4 py-3 text-base text-white placeholder-white/40 outline-none focus:border-[#D5F45A]"
-                />
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Password"
-                    className="w-full rounded-2xl border border-white/15 bg-black/35 py-3 pl-4 pr-11 text-base text-white placeholder-white/40 outline-none focus:border-[#D5F45A]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((s) => !s)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/55"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <input
-                  type="text"
-                  required
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Full name"
-                  className="w-full rounded-2xl border border-white/15 bg-black/35 px-4 py-3 text-base text-white placeholder-white/40 outline-none focus:border-[#D5F45A]"
-                />
-                <div>
-                  <input
-                    type="text"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value.toLowerCase())}
-                    placeholder="Username (e.g. maya_k)"
-                    className="w-full rounded-2xl border border-white/15 bg-black/35 px-4 py-3 text-base text-white placeholder-white/40 outline-none focus:border-[#D5F45A]"
-                  />
-                  {username.length > 0 && (
-                    <p className={`mt-1 px-1 text-[11px] font-semibold ${usernameValid ? 'text-emerald-400' : 'text-amber-300'}`}>
-                      {usernameValid
-                        ? '✓ Username available format'
-                        : '3-24 chars, starts with a letter, only a-z, 0-9, . or _'}
-                    </p>
-                  )}
-                </div>
-                <input
-                  type="email"
-                  required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email address"
-                  className="w-full rounded-2xl border border-white/15 bg-black/35 px-4 py-3 text-base text-white placeholder-white/40 outline-none focus:border-[#D5F45A]"
-                />
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    autoComplete="new-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Strong password"
-                    className="w-full rounded-2xl border border-white/15 bg-black/35 py-3 pl-4 pr-11 text-base text-white placeholder-white/40 outline-none focus:border-[#D5F45A]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((s) => !s)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-white/55"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-
-                {password.length > 0 && (
-                  <div className="grid grid-cols-2 gap-1 rounded-2xl bg-black/25 p-3 text-[11px] font-semibold">
-                    <span className={pwRules.len ? 'text-emerald-400' : 'text-white/45'}>✓ 8+ characters</span>
-                    <span className={pwRules.upper ? 'text-emerald-400' : 'text-white/45'}>✓ Uppercase (A-Z)</span>
-                    <span className={pwRules.lower ? 'text-emerald-400' : 'text-white/45'}>✓ Lowercase (a-z)</span>
-                    <span className={pwRules.num ? 'text-emerald-400' : 'text-white/45'}>✓ Number (0-9)</span>
-                    <span className={pwRules.special ? 'text-emerald-400' : 'text-white/45'}>✓ Special (!@#$...)</span>
-                  </div>
-                )}
-              </>
-            )}
-
-            {authError && <p className="text-sm font-medium text-rose-400">{authError}</p>}
-
-            <button
-              type="submit"
-              disabled={submitting || (authMode === 'register' && (!usernameValid || !passwordStrong))}
-              className="w-full rounded-full bg-[#D5F45A] py-3.5 text-base font-bold text-[#111115] disabled:opacity-40"
-            >
-              {submitting ? 'Please wait...' : authMode === 'login' ? 'Sign In' : 'Create Account'}
-            </button>
-          </form>
-
-          {authMode === 'login' && (
-            <button
-              type="button"
-              onClick={() => {
-                setIdentifier('maya_learner')
-                setPassword('demo1234')
-              }}
-              className="mt-3 w-full rounded-full border border-white/15 py-2.5 text-xs font-bold text-white/75"
-            >
-              Demo Account (maya_learner)
-            </button>
-          )}
-        </div>
-      </div>
-    )
-  }
-
   const tagLabels = categories
     .filter((c) => selectedInterests.includes(c.id))
     .map((c) => `@${c.name.split(' ')[0].toLowerCase()}`)
@@ -367,43 +164,43 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-4 pt-1">
-      {/* Top Bar matching Image 2 Right Screen (@oliver_bennet) */}
+      {/* Top Bar matching Image 2 Right Screen */}
       <header className="flex items-center justify-between">
         <button
           type="button"
           onClick={() => navigate('/')}
           aria-label="Back"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 backdrop-blur-xl"
+          className="icon-btn"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
 
         <span className="flex items-center gap-1.5 text-sm font-bold">
           @{user.username}
-          {user.email_verified && <CheckCircle2 className="h-4 w-4 text-[#D5F45A]" />}
+          {user.email_verified && <CheckCircle2 className="h-4 w-4 text-emerald-500 dark:text-[#D5F45A]" />}
         </span>
 
         <button
           type="button"
           onClick={() => setShowEditSheet(true)}
-          className="rounded-full bg-white px-4 py-1.5 text-xs font-extrabold text-black shadow"
+          className="rounded-full bg-[#141218] px-4 py-1.5 text-xs font-extrabold text-white shadow dark:bg-white dark:text-black"
         >
           Edit Profile
         </button>
       </header>
 
-      {/* Email Verification Prompt Banner when unverified */}
-      {!user.email_verified && (
+      {/* Email Verification Prompt when email provider is active or dev code exists */}
+      {!user.email_verified && (emailDeliveryConfigured || devVerificationCode) && (
         <form
           onSubmit={handleVerifySubmit}
-          className="space-y-3 rounded-[26px] border border-amber-400/40 bg-amber-500/10 p-4 backdrop-blur-xl"
+          className="space-y-3 rounded-[26px] border border-amber-500/40 bg-amber-500/10 p-4 backdrop-blur-xl"
         >
-          <div className="flex items-center gap-2 text-sm font-bold text-amber-200">
+          <div className="flex items-center gap-2 text-sm font-bold text-amber-700 dark:text-amber-200">
             <MailCheck className="h-4 w-4" />
             <span>Verify your email ({user.email})</span>
           </div>
           {devVerificationCode && (
-            <p className="text-xs font-semibold text-[#D5F45A]">
+            <p className="text-xs font-semibold text-emerald-700 dark:text-[#D5F45A]">
               Dev verification code: <span className="font-mono">{devVerificationCode}</span>
             </p>
           )}
@@ -416,53 +213,54 @@ export function ProfilePage() {
               value={verificationCode}
               onChange={(e) => setVerificationCode(e.target.value)}
               placeholder="6-digit code"
-              className="w-36 rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-sm font-mono text-white outline-none focus:border-[#D5F45A]"
+              className="input-field w-36 py-2 font-mono text-sm"
             />
             <button
               type="submit"
-              disabled={submitting}
               className="rounded-xl bg-[#D5F45A] px-4 py-2 text-xs font-extrabold text-[#111115]"
             >
               Verify
             </button>
             <button
               type="button"
-              onClick={() => void resendVerification(user.email).then(() => setVerifyMsg('Code resent!'))}
-              className="rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-white"
+              onClick={() =>
+                void resendVerification(user.email).then((r) =>
+                  setVerifyMsg(r.emailSent ? 'Code sent!' : 'Check email config.')
+                )
+              }
+              className="pill-muted rounded-xl px-3 py-2 text-xs font-bold"
             >
               Resend
             </button>
           </div>
-          {authError && <p className="text-xs text-rose-400">{authError}</p>}
-          {verifyMsg && <p className="text-xs text-emerald-300">{verifyMsg}</p>}
+          {verifyErr && <p className="text-xs text-rose-500">{verifyErr}</p>}
+          {verifyMsg && <p className="text-xs text-emerald-600 dark:text-emerald-300">{verifyMsg}</p>}
         </form>
       )}
 
-      {/* Atmospheric Portrait + Frosted Glass Instagram Profile Card (Image 2 Right Screen) */}
-      <div className="relative overflow-hidden rounded-[32px] border border-white/15 bg-[#121017] shadow-2xl">
-        {/* Background blurred avatar aura */}
+      {/* Instagram-Style Frosted Profile Card */}
+      <div className="glass-card relative overflow-hidden rounded-[32px] shadow-2xl">
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-56 opacity-45 blur-2xl"
+          className="pointer-events-none absolute inset-x-0 top-0 h-56 opacity-35 blur-2xl"
           style={{
             background:
-              'radial-gradient(circle at 70% 25%, rgba(207,168,250,0.8), rgba(213,244,90,0.35), transparent 70%)',
+              'radial-gradient(circle at 70% 25%, rgba(207,168,250,0.85), rgba(213,244,90,0.35), transparent 70%)',
           }}
         />
 
         <div className="relative space-y-5 p-5">
-          {/* Top-right quick icon badges (Stats, Theme, Sign out) */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <img
                 src={user.avatar_url}
                 alt={user.display_name}
-                className="h-16 w-16 rounded-full border-2 border-white/30 object-cover"
+                className="h-16 w-16 rounded-full border-2 border-black/10 object-cover dark:border-white/30"
               />
               <div>
-                <h1 className="text-[28px] font-extrabold leading-none tracking-tight">
+                <h1 className="text-[26px] font-extrabold leading-none tracking-tight">
                   {user.display_name}
                 </h1>
-                <p className="mt-1 text-xs font-medium text-white/60">@{user.username}</p>
+                <p className="mt-1 text-xs font-medium opacity-60">@{user.username}</p>
               </div>
             </div>
 
@@ -471,15 +269,15 @@ export function ProfilePage() {
                 type="button"
                 onClick={() => setShowStatsSheet(true)}
                 aria-label="Learning stats"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 backdrop-blur"
+                className="icon-btn h-9 w-9 text-[#7E3AF2] dark:text-[#CFA8FA]"
               >
-                <BarChart3 className="h-4 w-4 text-[#CFA8FA]" />
+                <BarChart3 className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={toggleDark}
                 aria-label="Toggle theme"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 backdrop-blur"
+                className="icon-btn h-9 w-9"
               >
                 {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </button>
@@ -487,45 +285,38 @@ export function ProfilePage() {
                 type="button"
                 onClick={logout}
                 aria-label="Sign out"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-500/20 text-rose-300"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-rose-500/15 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300"
               >
                 <LogOut className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          {/* Concise Bio */}
-          {user.bio && <p className="text-sm leading-snug text-white/80">{user.bio}</p>}
+          {user.bio && <p className="text-sm leading-snug opacity-80">{user.bio}</p>}
 
-          {/* 3-Column Instagram Stats Row: Followers | Following | Creations */}
-          <div className="grid grid-cols-3 gap-2 border-y border-white/10 py-3.5 text-left">
+          <div className="grid grid-cols-3 gap-2 border-y border-black/10 py-3.5 text-left dark:border-white/10">
             <div>
               <p className="text-[22px] font-extrabold leading-none">{user.followers_count}</p>
-              <p className="mt-1 text-xs text-white/60">Followers</p>
+              <p className="mt-1 text-xs opacity-60">Followers</p>
             </div>
             <div>
               <p className="text-[22px] font-extrabold leading-none">{user.following_count}</p>
-              <p className="mt-1 text-xs text-white/60">Following</p>
+              <p className="mt-1 text-xs opacity-60">Following</p>
             </div>
             <div>
               <p className="text-[22px] font-extrabold leading-none">{creations.length}</p>
-              <p className="mt-1 text-xs text-white/60">Creations</p>
+              <p className="mt-1 text-xs opacity-60">Creations</p>
             </div>
           </div>
 
-          {/* Interest Tags (@science @tech @design) */}
           <div className="flex flex-wrap gap-1.5">
             {displayTags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white/85"
-              >
+              <span key={tag} className="pill-muted rounded-full px-3 py-1 text-xs font-semibold">
                 {tag}
               </span>
             ))}
           </div>
 
-          {/* Creations Header + Create Post Button */}
           <div className="flex items-center justify-between pt-1">
             <h2 className="text-base font-bold">Creations</h2>
             <button
@@ -538,18 +329,17 @@ export function ProfilePage() {
             </button>
           </div>
 
-          {/* Instagram 3-Column / Grid of User Creations */}
           {loadingProfile ? (
             <SkeletonCard />
           ) : creations.length === 0 ? (
             <button
               type="button"
               onClick={() => setCreateOpen(true)}
-              className="flex w-full flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 py-8 text-center hover:border-[#D5F45A]"
+              className="flex w-full flex-col items-center justify-center rounded-2xl border border-dashed border-black/20 py-8 text-center hover:border-[#7E3AF2] dark:border-white/20 dark:hover:border-[#D5F45A]"
             >
-              <Plus className="mb-2 h-6 w-6 text-[#D5F45A]" />
+              <Plus className="mb-2 h-6 w-6 text-[#7E3AF2] dark:text-[#D5F45A]" />
               <p className="text-sm font-bold">Create your first Reel</p>
-              <p className="mt-0.5 text-xs text-white/55">Share a concept or upload a short video</p>
+              <p className="mt-0.5 text-xs opacity-60">Share a concept or upload a short video</p>
             </button>
           ) : (
             <div className="grid grid-cols-3 gap-2">
@@ -558,7 +348,7 @@ export function ProfilePage() {
                   key={post.id}
                   type="button"
                   onClick={() => setReelOpenLessonId(post.id)}
-                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-white/10 bg-black text-left"
+                  className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-black/10 bg-black text-left text-white dark:border-white/10"
                 >
                   <ReelVideoCanvas lesson={post} active={false} compact />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
@@ -580,25 +370,24 @@ export function ProfilePage() {
             </div>
           )}
 
-          {/* Quick Learning Summary Strip (Image 2 Right Bottom Testimonial/Note Slot) */}
           {stats && (
             <button
               type="button"
               onClick={() => setShowStatsSheet(true)}
-              className="flex w-full items-center justify-between rounded-2xl bg-white/[0.06] p-3.5 text-left"
+              className="flex w-full items-center justify-between rounded-2xl bg-black/[0.04] p-3.5 text-left dark:bg-white/[0.06]"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#CFA8FA]/20 text-[#CFA8FA]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#CFA8FA]/25 text-[#6D28D9] dark:text-[#CFA8FA]">
                   <Award className="h-5 w-5" />
                 </div>
                 <div>
                   <p className="text-sm font-bold">
                     {stats.knowledge.quiz_accuracy_pct}% quiz accuracy • {stats.retention.saved_items_count} saved
                   </p>
-                  <p className="text-xs text-white/55">Tap for full stats & milestones</p>
+                  <p className="text-xs opacity-60">Tap for full stats & milestones</p>
                 </div>
               </div>
-              <Sparkles className="h-4 w-4 text-[#D5F45A]" />
+              <Sparkles className="h-4 w-4 text-[#6D28D9] dark:text-[#D5F45A]" />
             </button>
           )}
         </div>
@@ -606,18 +395,11 @@ export function ProfilePage() {
 
       {/* Edit Profile Sheet */}
       {showEditSheet && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-md">
-          <form
-            onSubmit={handleSaveProfile}
-            className="max-h-[88vh] w-full max-w-[430px] space-y-4 overflow-y-auto rounded-t-[32px] border border-white/15 bg-[#17151E] p-5 text-white"
-          >
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-md">
+          <form onSubmit={handleSaveProfile} className="sheet-panel max-h-[88vh] w-full max-w-[430px] space-y-4 overflow-y-auto rounded-t-[32px] p-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold">Edit Profile</h3>
-              <button
-                type="button"
-                onClick={() => setShowEditSheet(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"
-              >
+              <button type="button" onClick={() => setShowEditSheet(false)} className="icon-btn h-9 w-9">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -627,7 +409,7 @@ export function ProfilePage() {
               value={editDisplayName}
               onChange={(e) => setEditDisplayName(e.target.value)}
               placeholder="Display name"
-              className="w-full rounded-2xl border border-white/15 bg-black/35 px-4 py-3 text-base text-white outline-none focus:border-[#D5F45A]"
+              className="input-field"
             />
 
             <textarea
@@ -635,13 +417,13 @@ export function ProfilePage() {
               value={editBio}
               onChange={(e) => setEditBio(e.target.value)}
               placeholder="Short bio..."
-              className="w-full rounded-2xl border border-white/15 bg-black/35 px-4 py-3 text-sm text-white outline-none focus:border-[#D5F45A]"
+              className="input-field"
             />
 
             <select
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value as typeof difficulty)}
-              className="w-full rounded-2xl border border-white/15 bg-black/45 px-4 py-3 text-sm text-white"
+              className="input-field"
             >
               <option value="beginner">Beginner</option>
               <option value="intermediate">Intermediate</option>
@@ -657,7 +439,7 @@ export function ProfilePage() {
                     type="button"
                     onClick={() => toggleInterest(cat.id)}
                     className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
-                      active ? 'bg-[#D5F45A] text-[#111115]' : 'bg-white/10 text-white/75'
+                      active ? 'bg-[#D5F45A] text-[#111115]' : 'pill-muted'
                     }`}
                   >
                     {cat.name.split(' ')[0]}
@@ -666,53 +448,46 @@ export function ProfilePage() {
               })}
             </div>
 
-            {saveMessage && <p className="text-sm font-bold text-[#D5F45A]">{saveMessage}</p>}
+            {saveMessage && <p className="text-sm font-bold text-emerald-600 dark:text-[#D5F45A]">{saveMessage}</p>}
 
-            <button
-              type="submit"
-              className="w-full rounded-full bg-[#D5F45A] py-3.5 text-base font-bold text-[#111115]"
-            >
+            <button type="submit" className="w-full rounded-full bg-[#D5F45A] py-3.5 text-base font-bold text-[#111115]">
               Save Changes
             </button>
           </form>
         </div>
       )}
 
-      {/* Learning Stats & Milestones Sheet */}
+      {/* Learning Stats Sheet */}
       {showStatsSheet && stats && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 backdrop-blur-md">
-          <div className="max-h-[85vh] w-full max-w-[430px] space-y-4 overflow-y-auto rounded-t-[32px] border border-white/15 bg-[#17151E] p-5 text-white">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-md">
+          <div className="sheet-panel max-h-[85vh] w-full max-w-[430px] space-y-4 overflow-y-auto rounded-t-[32px] p-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold">Learning Stats</h3>
-              <button
-                type="button"
-                onClick={() => setShowStatsSheet(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"
-              >
+              <button type="button" onClick={() => setShowStatsSheet(false)} className="icon-btn h-9 w-9">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-white/[0.06] p-4">
-                <p className="text-xs font-bold text-[#CFA8FA]">Knowledge</p>
+              <div className="glass-card rounded-2xl p-4">
+                <p className="text-xs font-bold text-[#6D28D9] dark:text-[#CFA8FA]">Knowledge</p>
                 <p className="mt-1 text-2xl font-extrabold">{stats.knowledge.quiz_accuracy_pct}%</p>
-                <p className="text-xs text-white/55">{stats.knowledge.quizzes_completed} quizzes</p>
+                <p className="text-xs opacity-60">{stats.knowledge.quizzes_completed} quizzes</p>
               </div>
-              <div className="rounded-2xl bg-white/[0.06] p-4">
-                <p className="text-xs font-bold text-[#D5F45A]">Saved</p>
+              <div className="glass-card rounded-2xl p-4">
+                <p className="text-xs font-bold text-emerald-600 dark:text-[#D5F45A]">Saved</p>
                 <p className="mt-1 text-2xl font-extrabold">{stats.retention.saved_items_count}</p>
-                <p className="text-xs text-white/55">items in library</p>
+                <p className="text-xs opacity-60">items in library</p>
               </div>
-              <div className="rounded-2xl bg-white/[0.06] p-4">
-                <p className="text-xs font-bold text-amber-300">Focus</p>
+              <div className="glass-card rounded-2xl p-4">
+                <p className="text-xs font-bold text-amber-600 dark:text-amber-300">Focus</p>
                 <p className="mt-1 text-2xl font-extrabold">{stats.focus.total_focus_minutes}m</p>
-                <p className="text-xs text-white/55">{stats.focus.completed_sessions} sprints</p>
+                <p className="text-xs opacity-60">{stats.focus.completed_sessions} sprints</p>
               </div>
-              <div className="rounded-2xl bg-white/[0.06] p-4">
-                <p className="text-xs font-bold text-sky-300">Explored</p>
+              <div className="glass-card rounded-2xl p-4">
+                <p className="text-xs font-bold text-sky-600 dark:text-sky-300">Explored</p>
                 <p className="mt-1 text-2xl font-extrabold">{stats.exploration.topics_explored}</p>
-                <p className="text-xs text-white/55">topics</p>
+                <p className="text-xs opacity-60">topics</p>
               </div>
             </div>
 
@@ -723,7 +498,7 @@ export function ProfilePage() {
                   <span
                     key={ach.key}
                     className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
-                      ach.unlocked ? 'bg-[#D5F45A] text-[#111115]' : 'bg-white/10 text-white/45'
+                      ach.unlocked ? 'bg-[#D5F45A] text-[#111115]' : 'pill-muted opacity-55'
                     }`}
                   >
                     {ach.unlocked ? '✓ ' : ''}{ach.title}
@@ -735,7 +510,6 @@ export function ProfilePage() {
         </div>
       )}
 
-      {/* Create Post / Reel Modal */}
       <CreatePostModal
         open={createOpen}
         onClose={() => setCreateOpen(false)}
@@ -745,7 +519,6 @@ export function ProfilePage() {
         }}
       />
 
-      {/* Full-Screen Reel Player for User Creations */}
       <ReelPlayerOverlay
         lessons={creations}
         initialLessonId={reelOpenLessonId}

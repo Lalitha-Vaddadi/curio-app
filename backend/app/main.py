@@ -9,8 +9,9 @@ from sqlalchemy.orm import Session
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.config import get_settings
-from app.database import get_db
+from app.database import SessionLocal, get_db
 from app.routers import auth, discover, focus, lessons, library, quizzes, tutor, users
+from app.seed import seed_database
 
 settings = get_settings()
 
@@ -19,6 +20,12 @@ settings = get_settings()
 async def lifespan(_app: FastAPI):
     if settings.app_env == "production" and settings.jwt_secret == "dev-only-insecure-secret-change-me":
         raise RuntimeError("JWT_SECRET must be set to a strong secret when APP_ENV=production.")
+    if settings.auto_seed_if_empty:
+        db = SessionLocal()
+        try:
+            seed_database(db, force_in_prod=True)
+        finally:
+            db.close()
     yield
 
 

@@ -1,11 +1,16 @@
+import hashlib
 from pathlib import Path
+import time
 import uuid
+
 from fastapi import HTTPException, UploadFile, status
+import httpx
 
 from app.config import get_settings
 
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
 ALLOWED_MEDIA_EXTS = {".mp4", ".webm", ".mov", ".m4v", ".jpg", ".jpeg", ".png", ".webp"}
+VIDEO_EXTS = {".mp4", ".webm", ".mov", ".m4v"}
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 
@@ -49,6 +54,39 @@ async def store_uploaded_media(file: UploadFile, user_id: str) -> str:
 
     object_key = f"reels/{user_id[:8]}/{uuid.uuid4().hex}{ext}"
 
+    # 1. Cloudinary (free 25 credits/mo, NO credit card required)
+    if (
+        settings.storage_backend == "cloudinary"
+        and settings.cloudinary_cloud_name
+        and settings.cloudinary_api_key
+        and settings.cloudinary_api_secret
+    ):
+        resource_type = "video" if ext in VIDEO_EXTS else "image"
+        timestamp = str(int(time.time()))
+        folder = "curio_reels"
+        to_sign = f"folder={folder}&timestamp={timestamp}{settings.cloudinary_api_secret}"
+        signature = hashlib.sha1(to_sign.encode("utf-8")).hexdigest()
+        upload_url = f"https://api.cloudinary.com/v1_1/{settings.cloudinary_cloud_name}/{resource_type}/upload"
+
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            resp = await client.post(
+                upload_url,
+                data={
+                    "api_key": settings.cloudinary_api_key,
+                    "timestamp": timestamp,
+                    "folder": folder,
+                    "signature": signature,
+                },
+                files={"file": (f"{uuid.uuid4().hex}{ext}", data, file.content_type or "application/octet-stream")},
+            )
+            if resp.status_code >= 400:
+                raise HTTPException(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    detail="Media upload to Cloudinary failed.",
+                )
+            return resp.json()["secure_url"]
+
+    # 2. S3-compatible storage (Supabase Storage S3 / AWS S3 / Cloudflare R2)
     if settings.storage_backend == "s3" and settings.s3_bucket:
         import boto3
 
@@ -73,7 +111,7 @@ async def store_uploaded_media(file: UploadFile, user_id: str) -> str:
             return f"{settings.s3_endpoint_url.rstrip('/')}/{settings.s3_bucket}/{object_key}"
         return f"https://{settings.s3_bucket}.s3.{settings.s3_region}.amazonaws.com/{object_key}"
 
-    # Local disk fallback
+    # 3. Local disk fallback
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     flat_name = f"{user_id[:8]}_{uuid.uuid4().hex}{ext}"
     (UPLOAD_DIR / flat_name).write_bytes(data)

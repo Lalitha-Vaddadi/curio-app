@@ -23,19 +23,27 @@ Initialize a Git repository inside `c:\Users\lalit\study app` (make sure `.env` 
 1. Create a free Redis database on **Upstash** (`https://upstash.com`).
 2. Copy the `rediss://...` TLS connection URL for `REDIS_URL`.
 
-### C. Reel Video Storage (Cloudflare R2)
-1. In **Cloudflare Dashboard → R2**, create a bucket (e.g. `curio-reels`).
-2. Enable **Public Development URL** (or attach a custom CDN domain like `https://media.yourdomain.com`) → this is `MEDIA_CDN_URL`.
-3. Create an **R2 API Token** with *Object Read & Write* permissions on `curio-reels`:
-   - `S3_BUCKET` = `curio-reels`
-   - `S3_REGION` = `auto`
-   - `S3_ENDPOINT_URL` = `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
-   - `AWS_ACCESS_KEY_ID` = `<R2 Access Key>`
-   - `AWS_SECRET_ACCESS_KEY` = `<R2 Secret Key>`
+### C. Reel Video Storage — No Credit Card Required (Cloudinary or Supabase Storage)
 
-### D. Email Verification SMTP (Brevo or Resend)
-1. Create a free account on **Brevo** or **Resend** and grab SMTP credentials (`SMTP_HOST`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`).
-2. Or set `REQUIRE_EMAIL_VERIFICATION=false` temporarily until you connect SMTP.
+**Option 1: Cloudinary (Easiest, 25 free credits/mo, no credit card)**
+1. Sign up free at **https://cloudinary.com** (no card required).
+2. From the Dashboard, copy **Cloud Name**, **API Key**, and **API Secret**.
+3. On Render → Environment, set:
+   - `STORAGE_BACKEND` = `cloudinary`
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+
+**Option 2: Supabase Storage S3 (1 GB free, no credit card)**
+1. Create a free project on **https://supabase.com** → **Storage → New bucket** (`curio-reels`, mark Public).
+2. Under **Project Settings → Storage → S3 Access Keys**, generate keys and set `STORAGE_BACKEND=s3` + `S3_BUCKET=curio-reels`, `S3_ENDPOINT_URL`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `MEDIA_CDN_URL`.
+
+### D. Email Verification (Resend or Brevo — Works Over HTTPS on Render Free Tier)
+Render free tier blocks outbound SMTP ports, so use an HTTPS Email API (free, no card):
+1. Sign up free at **https://resend.com** (3,000 emails/mo) and create an API key.
+2. On Render → Environment, set:
+   - `RESEND_API_KEY` = `re_...`
+   - `SMTP_FROM` = `Curio <onboarding@resend.dev>`
+   - `REQUIRE_EMAIL_VERIFICATION` = `true` (or `false` if optional)
+*(Alternatively, use Brevo with `BREVO_API_KEY`.)*
 
 ---
 

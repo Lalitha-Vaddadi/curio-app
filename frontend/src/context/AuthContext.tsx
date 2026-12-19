@@ -5,11 +5,12 @@ import type { AuthResponse, UserProfile } from '../types/api'
 interface AuthContextValue {
   user: UserProfile | null
   loading: boolean
+  emailDeliveryConfigured: boolean
   devVerificationCode: string | null
   login: (identifier: string, password: string) => Promise<AuthResponse>
   register: (username: string, email: string, password: string, displayName: string) => Promise<AuthResponse>
   verifyEmail: (email: string, code: string) => Promise<AuthResponse>
-  resendVerification: (email: string) => Promise<string | null>
+  resendVerification: (email: string) => Promise<{ emailSent: boolean; devCode: string | null }>
   logout: () => void
   refreshUser: () => Promise<void>
   setUser: React.Dispatch<React.SetStateAction<UserProfile | null>>
@@ -20,6 +21,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
+  const [emailDeliveryConfigured, setEmailDeliveryConfigured] = useState<boolean>(false)
   const [devVerificationCode, setDevVerificationCode] = useState<string | null>(null)
 
   const refreshUser = async () => {
@@ -51,6 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })
     setStoredToken(res.access_token)
     setUser(res.user)
+    setEmailDeliveryConfigured(Boolean(res.email_delivery_configured))
     setDevVerificationCode(res.dev_verification_code || null)
     return res
   }
@@ -62,6 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     })
     setStoredToken(res.access_token)
     setUser(res.user)
+    setEmailDeliveryConfigured(Boolean(res.email_delivery_configured))
     setDevVerificationCode(res.dev_verification_code || null)
     return res
   }
@@ -78,16 +82,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const resendVerification = async (email: string) => {
-    const res = await apiRequest<{ email_verified: boolean; dev_verification_code?: string | null }>(
-      '/auth/resend-verification',
-      {
-        method: 'POST',
-        body: JSON.stringify({ email }),
-      }
-    )
-    const code = res.dev_verification_code || null
-    setDevVerificationCode(code)
-    return code
+    const res = await apiRequest<{
+      email_verified: boolean
+      email_sent?: boolean
+      email_delivery_configured?: boolean
+      dev_verification_code?: string | null
+    }>('/auth/resend-verification', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    })
+    if (res.email_delivery_configured !== undefined) {
+      setEmailDeliveryConfigured(Boolean(res.email_delivery_configured))
+    }
+    const devCode = res.dev_verification_code || null
+    setDevVerificationCode(devCode)
+    return { emailSent: Boolean(res.email_sent), devCode }
   }
 
   const logout = () => {
@@ -101,6 +110,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         user,
         loading,
+        emailDeliveryConfigured,
         devVerificationCode,
         login,
         register,

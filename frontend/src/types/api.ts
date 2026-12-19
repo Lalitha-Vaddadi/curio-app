@@ -53,6 +53,8 @@ export interface AuthResponse {
   token_type: string
   user: UserProfile
   verification_required?: boolean
+  email_sent?: boolean
+  email_delivery_configured?: boolean
   dev_verification_code?: string | null
 }
 

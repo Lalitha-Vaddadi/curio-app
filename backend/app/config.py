@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./study_app.db"
     db_pool_size: int = 20
     db_max_overflow: int = 40
+    auto_seed_if_empty: bool = False
 
     jwt_secret: str = "dev-only-insecure-secret-change-me"
     jwt_algorithm: str = "HS256"
@@ -17,21 +18,23 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
-    # Rate limits & Redis (set REDIS_URL in multi-replica production)
+    # Distributed Rate Limits & Redis
     redis_url: str = ""
     auth_rate_limit_per_minute: int = 12
     upload_rate_limit_per_minute: int = 10
     ai_rate_limit_per_minute: int = 20
 
-    # Email Verification & SMTP
+    # Email Verification (Resend HTTP API | Brevo HTTP API | SMTP)
     require_email_verification: bool = False
+    resend_api_key: str = ""
+    brevo_api_key: str = ""
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
-    smtp_from: str = "noreply@curio.app"
+    smtp_from: str = "onboarding@resend.dev"
 
-    # Scalable Media Storage (local | s3)
+    # Scalable Media Storage (local | s3 | cloudinary)
     storage_backend: str = "local"
     s3_bucket: str = ""
     s3_region: str = "us-east-1"
@@ -39,6 +42,9 @@ class Settings(BaseSettings):
     aws_access_key_id: str = ""
     aws_secret_access_key: str = ""
     media_cdn_url: str = ""
+    cloudinary_cloud_name: str = ""
+    cloudinary_api_key: str = ""
+    cloudinary_api_secret: str = ""
 
     # Contextual AI Tutor
     ai_provider: str = "fallback"  # fallback | gemini | openai
@@ -48,7 +54,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> List[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        return [o.strip().rstrip("/") for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def email_provider_configured(self) -> bool:
+        return bool(self.resend_api_key or self.brevo_api_key or self.smtp_host)
 
 
 @lru_cache

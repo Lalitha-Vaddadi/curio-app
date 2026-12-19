@@ -40,7 +40,7 @@ export function KnowledgeCheckCard({
   }
 
   return (
-    <section className="rounded-[28px] border border-[#CFA8FA]/30 bg-gradient-to-br from-[#2B1F3D]/90 to-[#15131C]/95 p-5 shadow-lg backdrop-blur-xl">
+    <section className="rounded-[28px] border border-[#CFA8FA]/40 bg-gradient-to-br from-[#2B1F3D]/95 to-[#15131C]/95 p-5 text-white shadow-lg backdrop-blur-xl">
       <div className="mb-4 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#D5F45A] text-[#111115]">

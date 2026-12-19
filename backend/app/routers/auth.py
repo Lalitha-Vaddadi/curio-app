@@ -98,12 +98,15 @@ def register(req: RegisterRequest, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(user)
 
-    dev_code = send_verification_email(user.email, user.display_name, code)
+    settings = get_settings()
+    email_sent, dev_code = send_verification_email(user.email, user.display_name, code)
     token = create_access_token(user.id)
     return AuthResponse(
         access_token=token,
         user=serialize_user_profile(user, db),
         verification_required=True,
+        email_sent=email_sent,
+        email_delivery_configured=settings.email_provider_configured,
         dev_verification_code=dev_code,
     )
 
@@ -152,14 +155,17 @@ def resend_verification(req: ResendVerificationRequest, db: Session = Depends(ge
     if user.email_verified:
         return {"email_verified": True, "message": "Email is already verified."}
 
+    settings = get_settings()
     code = generate_verification_code()
     user.verification_code_hash = hash_verification_code(code)
     user.verification_expires_at = datetime.now(timezone.utc) + timedelta(minutes=15)
     db.commit()
-    dev_code = send_verification_email(user.email, user.display_name, code)
+    email_sent, dev_code = send_verification_email(user.email, user.display_name, code)
     return {
         "email_verified": False,
-        "message": "Verification code sent.",
+        "email_sent": email_sent,
+        "email_delivery_configured": settings.email_provider_configured,
+        "message": "Verification code sent." if email_sent else "Email provider not configured yet.",
         "dev_verification_code": dev_code,
     }
 
@@ -190,6 +196,7 @@ def login(req: LoginRequest, db: Session = Depends(get_db)):
         access_token=token,
         user=serialize_user_profile(user, db),
         verification_required=not user.email_verified,
+        email_delivery_configured=settings.email_provider_configured,
     )
 
 

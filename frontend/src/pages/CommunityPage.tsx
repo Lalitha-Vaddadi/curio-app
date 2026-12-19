@@ -65,7 +65,7 @@ export function CommunityPage() {
         <button
           type="button"
           onClick={() => navigate('/profile')}
-          className="h-11 w-11 overflow-hidden rounded-full border-2 border-white/20"
+          className="h-11 w-11 overflow-hidden rounded-full border-2 border-black/15 dark:border-white/20"
         >
           <img
             src={user?.avatar_url || 'https://api.dicebear.com/9.x/initials/svg?seed=LF'}
@@ -74,13 +74,15 @@ export function CommunityPage() {
           />
         </button>
 
-        {/* Segmented Frosted Toggle (My Courses / Progress style) */}
-        <div className="flex rounded-full border border-white/15 bg-white/10 p-1 backdrop-blur-xl">
+        {/* Segmented Frosted Toggle */}
+        <div className="pill-muted flex rounded-full border border-black/10 p-1 backdrop-blur-xl dark:border-white/15">
           <button
             type="button"
             onClick={() => setSegment('creators')}
             className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
-              segment === 'creators' ? 'bg-white/20 text-white' : 'text-white/60'
+              segment === 'creators'
+                ? 'bg-[#D5F45A] text-[#111115] shadow-sm'
+                : 'opacity-65'
             }`}
           >
             Creators
@@ -89,19 +91,16 @@ export function CommunityPage() {
             type="button"
             onClick={() => setSegment('collections')}
             className={`rounded-full px-4 py-1.5 text-sm font-bold transition ${
-              segment === 'collections' ? 'bg-white/20 text-white' : 'text-white/60'
+              segment === 'collections'
+                ? 'bg-[#D5F45A] text-[#111115] shadow-sm'
+                : 'opacity-65'
             }`}
           >
             Collections
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={() => navigate('/profile')}
-          aria-label="Notifications"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 backdrop-blur-xl"
-        >
+        <button type="button" onClick={() => navigate('/profile')} aria-label="Notifications" className="icon-btn h-11 w-11">
           <Bell className="h-5 w-5" />
         </button>
       </header>
@@ -153,19 +152,19 @@ export function CommunityPage() {
             </div>
           )}
 
-          {/* Superscript Count Tabs (All 4 / Following 1 style from Image 2 Center) */}
-          <div className="flex items-center gap-5 border-b border-white/10 pb-2.5">
+          {/* Superscript Count Tabs */}
+          <div className="flex items-center gap-5 border-b border-black/10 pb-2.5 dark:border-white/10">
             <button
               type="button"
               onClick={() => setFilterTab('all')}
-              className={`text-base font-bold ${filterTab === 'all' ? 'text-white' : 'text-white/45'}`}
+              className={`text-base font-bold ${filterTab === 'all' ? '' : 'opacity-45'}`}
             >
               All <sup className="text-xs">{creators.length}</sup>
             </button>
             <button
               type="button"
               onClick={() => setFilterTab('following')}
-              className={`text-base font-bold ${filterTab === 'following' ? 'text-white' : 'text-white/45'}`}
+              className={`text-base font-bold ${filterTab === 'following' ? '' : 'opacity-45'}`}
             >
               Following <sup className="text-xs">{followingCount}</sup>
             </button>
@@ -199,7 +198,7 @@ export function CommunityPage() {
                       className="min-w-0 flex-1 cursor-pointer"
                     >
                       <h3 className="truncate text-lg font-bold">{cr.display_name}</h3>
-                      <p className="truncate text-sm text-white/60">
+                      <p className="truncate text-sm opacity-60">
                         {cr.expertise_areas[0] || `@${cr.username}`} • {cr.follower_count}
                       </p>
                     </div>
@@ -209,9 +208,7 @@ export function CommunityPage() {
                       onClick={() => void handleToggleFollow(cr.id)}
                       aria-label={cr.is_following ? 'Unfollow' : 'Follow'}
                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
-                        cr.is_following
-                          ? 'bg-white/15 text-white'
-                          : 'bg-[#D5F45A] text-[#111115]'
+                        cr.is_following ? 'pill-muted' : 'bg-[#D5F45A] text-[#111115]'
                       }`}
                     >
                       {cr.is_following ? <UserCheck className="h-5 w-5" /> : <UserPlus className="h-5 w-5" />}
@@ -241,11 +238,11 @@ export function CommunityPage() {
               >
                 <div>
                   <h3 className="text-lg font-bold">{col.name}</h3>
-                  <p className="text-sm text-white/60">
+                  <p className="text-sm opacity-60">
                     {col.owner_display_name} • {col.item_count} items
                   </p>
                 </div>
-                <ChevronRight className="h-5 w-5 text-white/50" />
+                <ChevronRight className="h-5 w-5 opacity-50" />
               </button>
             ))
           )}

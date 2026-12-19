@@ -152,41 +152,31 @@ export function FocusPage() {
     <div className="space-y-6 pt-1">
       {/* Top Bar matching Image 2 Right Screen */}
       <header className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          aria-label="Back to Discover"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 backdrop-blur-xl"
-        >
+        <button type="button" onClick={() => navigate('/')} aria-label="Back to Discover" className="icon-btn h-11 w-11">
           <ArrowLeft className="h-5 w-5" />
         </button>
 
         <div className="flex items-center gap-2 text-lg font-bold">
-          <ChevronLeft className="h-4 w-4 text-white/50" />
+          <ChevronLeft className="h-4 w-4 opacity-50" />
           <span>{rangeLabel}</span>
-          <ChevronRight className="h-4 w-4 text-white/50" />
+          <ChevronRight className="h-4 w-4 opacity-50" />
         </div>
 
-        <button
-          type="button"
-          onClick={() => navigate('/profile')}
-          aria-label="Notifications"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 backdrop-blur-xl"
-        >
+        <button type="button" onClick={() => navigate('/profile')} aria-label="Notifications" className="icon-btn h-11 w-11">
           <Bell className="h-5 w-5" />
         </button>
       </header>
 
-      {/* 7-Day Circular Ring Strip (Image 2 Right Screen) */}
+      {/* 7-Day Circular Ring Strip */}
       <div className="grid grid-cols-7 gap-1.5 text-center">
         {week.map((day) => (
           <div key={day.label} className="flex flex-col items-center gap-2">
-            <span className="text-xs font-medium text-white/60">{day.label}</span>
+            <span className="text-xs font-medium opacity-60">{day.label}</span>
             <div
               className={`flex h-11 w-11 items-center justify-center rounded-full text-xs font-extrabold ${
                 day.isToday
-                  ? 'border-[3px] border-[#D5F45A] bg-[#D5F45A]/15 text-white shadow-[0_0_16px_rgba(213,244,90,0.35)]'
-                  : 'border-2 border-white/15 bg-white/[0.04] text-white/55'
+                  ? 'border-[3px] border-[#D5F45A] bg-[#D5F45A]/20 shadow-[0_0_16px_rgba(213,244,90,0.35)]'
+                  : 'border-2 border-black/15 bg-black/[0.04] opacity-60 dark:border-white/15 dark:bg-white/[0.04]'
               }`}
             >
               {day.isToday ? `${summary?.completed_sessions || 0}/3` : day.dateNum}
@@ -201,7 +191,7 @@ export function FocusPage() {
         <ErrorState message={error} onRetry={() => void loadSummary()} />
       ) : activeSession && currentItem ? (
         /* Active No-Swipe Focus Runner */
-        <section className="space-y-4 rounded-[28px] border border-[#CFA8FA]/35 bg-gradient-to-br from-[#2B1D3D] to-[#14121B] p-5 shadow-xl">
+        <section className="space-y-4 rounded-[28px] border border-[#CFA8FA]/35 bg-gradient-to-br from-[#2B1D3D] to-[#14121B] p-5 text-white shadow-xl">
           <div className="flex items-center justify-between">
             <span className="rounded-full bg-[#D5F45A] px-3 py-1 text-xs font-extrabold text-[#111115]">
               {activeSession.duration_target_minutes}m No-Swipe
@@ -285,17 +275,16 @@ export function FocusPage() {
         <section className="space-y-3.5">
           <div className="flex items-baseline justify-between">
             <h2 className="text-xl font-bold">
-              Schedule <span className="ml-1 text-sm font-medium text-white/55">Today</span>
+              Schedule <span className="ml-1 text-sm font-medium opacity-55">Today</span>
             </h2>
-            <span className="text-xs font-bold text-[#D5F45A]">
+            <span className="text-xs font-bold text-[#6D28D9] dark:text-[#D5F45A]">
               {summary?.total_focused_minutes || 0} min total
             </span>
           </div>
 
-          {/* Primary Launch Card */}
           <div
             onClick={() => setShowPicker(true)}
-            className="relative cursor-pointer overflow-hidden rounded-[26px] border border-white/15 bg-gradient-to-r from-[#8B4789]/80 via-[#593368]/65 to-[#1B1822]/90 p-4 shadow-lg backdrop-blur-xl"
+            className="relative cursor-pointer overflow-hidden rounded-[26px] border border-white/15 bg-gradient-to-r from-[#8B4789] via-[#593368] to-[#261B33] p-4 text-white shadow-lg"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -304,26 +293,22 @@ export function FocusPage() {
                 </div>
                 <div>
                   <h3 className="text-lg font-bold">No-Swipe Sprint</h3>
-                  <p className="text-sm text-white/70">{selectedMinutes} min • 3 lessons</p>
+                  <p className="text-sm text-white/75">{selectedMinutes} min • 3 lessons</p>
                 </div>
               </div>
-              <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">Start</span>
+              <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-bold">Start</span>
             </div>
-            <div className="mt-4 flex items-center justify-between text-xs font-semibold text-white/75">
+            <div className="mt-4 flex items-center justify-between text-xs font-semibold text-white/80">
               <span>{summary?.current_streak_days || 0}d streak</span>
               <span>Tap to begin &gt;</span>
             </div>
           </div>
 
-          {/* Recent Sessions */}
           {(summary?.recent_sessions || []).slice(0, 3).map((sess) => {
             const doneCount = sess.items.filter((i) => i.completion_status === 'completed').length
             const pct = sess.items.length ? Math.round((doneCount / sess.items.length) * 100) : 0
             return (
-              <div
-                key={sess.id}
-                className="relative overflow-hidden rounded-[24px] border border-white/10 bg-white/[0.06] p-4"
-              >
+              <div key={sess.id} className="glass-card relative overflow-hidden rounded-[24px] p-4">
                 <div
                   className="pointer-events-none absolute inset-y-0 left-0 bg-gradient-to-r from-[#A855F7]/25 to-transparent"
                   style={{ width: `${pct}%` }}
@@ -331,21 +316,20 @@ export function FocusPage() {
                 <div className="relative flex items-center justify-between">
                   <div>
                     <h4 className="text-base font-bold capitalize">{sess.status} Sprint</h4>
-                    <p className="text-xs text-white/60">{sess.duration_target_minutes} min</p>
+                    <p className="text-xs opacity-60">{sess.duration_target_minutes} min</p>
                   </div>
-                  <span className="text-sm font-bold text-[#D5F45A]">{pct}%</span>
+                  <span className="text-sm font-bold text-[#6D28D9] dark:text-[#D5F45A]">{pct}%</span>
                 </div>
               </div>
             )
           })}
 
-          {/* Centered Floating "+" Button (Image 2 Right Screen Bottom) */}
           <div className="flex justify-center pt-2">
             <button
               type="button"
               onClick={() => setShowPicker(true)}
               aria-label="New focus session"
-              className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white shadow-lg backdrop-blur-xl hover:bg-[#D5F45A] hover:text-[#111115]"
+              className="icon-btn h-12 w-12 hover:bg-[#D5F45A] hover:text-[#111115]"
             >
               <Plus className="h-5 w-5" />
             </button>
@@ -353,10 +337,9 @@ export function FocusPage() {
         </section>
       )}
 
-      {/* Duration Picker Sheet */}
       {showPicker && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 backdrop-blur-md">
-          <div className="w-full max-w-[430px] space-y-5 rounded-t-[32px] border border-white/15 bg-[#17151E] p-5 text-white">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-md">
+          <div className="sheet-panel w-full max-w-[430px] space-y-5 rounded-t-[32px] p-5 shadow-2xl">
             <h3 className="text-xl font-bold">Choose Duration</h3>
             <div className="flex flex-wrap gap-2.5">
               {DURATIONS.map((m) => (
@@ -365,9 +348,7 @@ export function FocusPage() {
                   type="button"
                   onClick={() => setSelectedMinutes(m)}
                   className={`rounded-full px-5 py-2.5 text-sm font-bold ${
-                    selectedMinutes === m
-                      ? 'bg-[#D5F45A] text-[#111115]'
-                      : 'bg-white/10 text-white'
+                    selectedMinutes === m ? 'bg-[#D5F45A] text-[#111115]' : 'pill-muted'
                   }`}
                 >
                   {m} min
@@ -378,7 +359,7 @@ export function FocusPage() {
               <button
                 type="button"
                 onClick={() => setShowPicker(false)}
-                className="flex-1 rounded-full bg-white/10 py-3 text-sm font-bold"
+                className="pill-muted flex-1 rounded-full py-3 text-sm font-bold"
               >
                 Cancel
               </button>

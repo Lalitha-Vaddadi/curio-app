@@ -10,6 +10,8 @@ services:
     envVars:
       - key: APP_ENV
         value: production
+      - key: AUTO_SEED_IF_EMPTY
+        value: "true"
       - key: WEB_CONCURRENCY
         value: "2"
       - key: JWT_SECRET
@@ -21,7 +23,13 @@ services:
       - key: CORS_ORIGINS
         sync: false
       - key: STORAGE_BACKEND
-        value: s3
+        value: local
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
       - key: S3_BUCKET
         sync: false
       - key: S3_REGION
@@ -35,7 +43,11 @@ services:
       - key: MEDIA_CDN_URL
         sync: false
       - key: REQUIRE_EMAIL_VERIFICATION
-        value: "true"
+        value: "false"
+      - key: RESEND_API_KEY
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT
@@ -45,7 +57,7 @@ services:
       - key: SMTP_PASSWORD
         sync: false
       - key: SMTP_FROM
-        value: noreply@curio.app
+        value: onboarding@resend.dev
       - key: AI_PROVIDER
         value: fallback
       - key: GEMINI_API_KEY

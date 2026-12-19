@@ -11,9 +11,13 @@
   body {
     @apply bg-[#07060A] text-white transition-colors duration-200;
   }
+
+  html:not(.dark) body {
+    @apply bg-[#EAE6F3] text-[#141218];
+  }
 }
 
-/* Atmospheric top aura matching Inspiration Images 1 & 2 */
+/* Dark atmospheric top aura matching Inspiration Images 1 & 2 */
 .aura-bg {
   background:
     radial-gradient(120% 55% at 15% 0%, rgba(214, 152, 255, 0.36) 0%, rgba(183, 86, 178, 0.16) 35%, rgba(11, 10, 15, 0) 70%),
@@ -21,10 +25,12 @@
     #0b0a0f;
 }
 
+/* Clean warm editorial light mode with soft lavender & peach top aura */
 .aura-bg-light {
   background:
-    radial-gradient(110% 45% at 20% 0%, rgba(214, 170, 255, 0.25) 0%, rgba(255, 255, 255, 0) 65%),
-    #f5f3ee;
+    radial-gradient(120% 45% at 15% 0%, rgba(196, 155, 255, 0.32) 0%, rgba(255, 255, 255, 0) 65%),
+    radial-gradient(95% 40% at 88% 2%, rgba(253, 186, 140, 0.28) 0%, rgba(255, 255, 255, 0) 60%),
+    #f6f4fa;
 }
 
 /* Subtle notebook grid for Library folders (Inspiration Image 3) */
@@ -42,16 +48,42 @@ html:not(.dark) .library-grid-bg {
   background-size: 36px 36px;
 }
 
-/* Frosted glass surface */
+/* Theme-aware glass surfaces & controls */
 .glass-card {
-  @apply border border-white/15 bg-white/[0.07] backdrop-blur-xl;
+  @apply border border-white/15 bg-white/[0.07] text-white backdrop-blur-xl;
 }
-
 html:not(.dark) .glass-card {
-  @apply border-black/10 bg-white/80 backdrop-blur-xl;
+  @apply border-black/10 bg-white/85 text-[#141218] shadow-sm backdrop-blur-xl;
 }
 
-/* Hide scrollbars while preserving touch/wheel scrolling */
+.sheet-panel {
+  @apply border border-white/15 bg-[#17151E] text-white;
+}
+html:not(.dark) .sheet-panel {
+  @apply border-black/10 bg-[#FFFFFF] text-[#141218];
+}
+
+.input-field {
+  @apply w-full rounded-2xl border border-white/15 bg-black/35 px-4 py-3 text-base text-white placeholder-white/45 outline-none focus:border-[#D5F45A];
+}
+html:not(.dark) .input-field {
+  @apply border-black/15 bg-[#F2EFF8] text-[#141218] placeholder-[#6E697A] focus:border-[#7E3AF2];
+}
+
+.icon-btn {
+  @apply flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-xl transition hover:bg-white/20;
+}
+html:not(.dark) .icon-btn {
+  @apply border-black/10 bg-white/85 text-[#141218] shadow-sm hover:bg-white;
+}
+
+.pill-muted {
+  @apply bg-white/10 text-white/85 transition hover:bg-white/15;
+}
+html:not(.dark) .pill-muted {
+  @apply bg-[#EAE5F4] text-[#2A2438] hover:bg-[#DFD8EE];
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

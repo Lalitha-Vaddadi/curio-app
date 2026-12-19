@@ -101,55 +101,45 @@ export function AiTutorDrawer() {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/70 backdrop-blur-md">
-      <div className="flex h-[88vh] w-full max-w-[430px] flex-col rounded-t-[32px] border border-white/15 bg-[#14121B] text-white shadow-2xl">
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-md">
+      <div className="sheet-panel flex h-[88vh] w-full max-w-[430px] flex-col rounded-t-[32px] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-black/10 px-5 py-4 dark:border-white/10">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#CFA8FA] text-[#140F1C]">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
               <h3 className="text-base font-bold">AI Tutor</h3>
-              <p className="line-clamp-1 text-xs text-white/60">
+              <p className="line-clamp-1 text-xs opacity-60">
                 {target.lessonTitle || target.conceptTitle || 'Ask anything'}
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={closeTutor}
-            aria-label="Close AI Tutor"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"
-          >
+          <button type="button" onClick={closeTutor} aria-label="Close AI Tutor" className="icon-btn h-9 w-9">
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Quick Chips */}
-        <div className="no-scrollbar flex gap-2 overflow-x-auto border-b border-white/10 px-4 py-2.5">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto border-b border-black/10 px-4 py-2.5 dark:border-white/10">
           {QUICK_ACTIONS.map((qa) => (
             <button
               key={qa.action}
               type="button"
               disabled={loading}
               onClick={() => sendQuestion(qa.prompt, qa.action)}
-              className="shrink-0 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#D5F45A] hover:text-[#111115]"
+              className="pill-muted shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold hover:bg-[#D5F45A] hover:text-[#111115]"
             >
               {qa.label}
             </button>
           ))}
         </div>
 
-        {/* Chat Feed */}
         <div className="flex-1 space-y-3 overflow-y-auto p-4">
           {messages.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-white/15 p-6 text-center">
-              <Sparkles className="mx-auto mb-2 h-6 w-6 text-[#CFA8FA]" />
+            <div className="rounded-2xl border border-dashed border-black/15 p-6 text-center dark:border-white/15">
+              <Sparkles className="mx-auto mb-2 h-6 w-6 text-[#6D28D9] dark:text-[#CFA8FA]" />
               <p className="text-base font-bold">Contextual Study Help</p>
-              <p className="mt-1 text-sm text-white/60">
-                Pick a chip above or ask your question below.
-              </p>
+              <p className="mt-1 text-sm opacity-65">Pick a chip above or ask your question below.</p>
             </div>
           )}
 
@@ -159,17 +149,17 @@ export function AiTutorDrawer() {
               className={`rounded-2xl p-4 text-[15px] ${
                 msg.role === 'user'
                   ? 'ml-8 bg-[#CFA8FA] font-medium text-[#140F1C]'
-                  : 'mr-4 border border-white/10 bg-white/[0.06] text-white'
+                  : 'glass-card mr-4'
               }`}
             >
               <p className="whitespace-pre-wrap leading-relaxed">{msg.text.replace(/\*\*/g, '')}</p>
 
               {msg.response && (
-                <div className="mt-3 space-y-2.5 border-t border-white/10 pt-2.5 text-xs">
+                <div className="mt-3 space-y-2.5 border-t border-black/10 pt-2.5 text-xs dark:border-white/10">
                   {msg.response.source_supported_points.length > 0 && (
                     <div>
-                      <p className="font-bold text-emerald-300">From lesson</p>
-                      <ul className="mt-1 list-disc space-y-1 pl-4 text-white/75">
+                      <p className="font-bold text-emerald-600 dark:text-emerald-300">From lesson</p>
+                      <ul className="mt-1 list-disc space-y-1 pl-4 opacity-80">
                         {msg.response.source_supported_points.slice(0, 2).map((pt, i) => (
                           <li key={i}>{pt}</li>
                         ))}
@@ -178,11 +168,11 @@ export function AiTutorDrawer() {
                   )}
 
                   {msg.response.additional_explanation && (
-                    <p className="text-white/75">{msg.response.additional_explanation}</p>
+                    <p className="opacity-80">{msg.response.additional_explanation}</p>
                   )}
 
                   {msg.response.practice_prompt && (
-                    <div className="rounded-xl bg-[#CFA8FA]/15 p-2.5 text-[#E9D5FF]">
+                    <div className="rounded-xl bg-[#CFA8FA]/20 p-2.5 text-[#4C1D95] dark:text-[#E9D5FF]">
                       {msg.response.practice_prompt}
                     </div>
                   )}
@@ -197,9 +187,9 @@ export function AiTutorDrawer() {
                             closeTutor()
                             navigate(`/?lesson=${sl.id}`)
                           }}
-                          className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold"
+                          className="pill-muted inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold"
                         >
-                          <BookOpen className="h-3 w-3 text-[#D5F45A]" />
+                          <BookOpen className="h-3 w-3 text-[#6D28D9] dark:text-[#D5F45A]" />
                           {sl.title}
                         </button>
                       ))}
@@ -210,7 +200,7 @@ export function AiTutorDrawer() {
                     <button
                       type="button"
                       onClick={() => handleSaveNote(msg.text)}
-                      className="inline-flex items-center gap-1 pt-1 font-bold text-[#D5F45A]"
+                      className="inline-flex items-center gap-1 pt-1 font-bold text-[#6D28D9] dark:text-[#D5F45A]"
                     >
                       <BookmarkPlus className="h-3.5 w-3.5" />
                       Save note
@@ -222,29 +212,26 @@ export function AiTutorDrawer() {
           ))}
 
           {loading && (
-            <div className="mr-8 animate-pulse rounded-2xl bg-white/[0.06] p-4 text-sm text-white/60">
-              Thinking...
-            </div>
+            <div className="glass-card mr-8 animate-pulse rounded-2xl p-4 text-sm opacity-65">Thinking...</div>
           )}
 
-          {error && <p className="text-sm text-rose-400">{error}</p>}
-          {savedNotice && <p className="text-sm text-emerald-400">{savedNotice}</p>}
+          {error && <p className="text-sm text-rose-500">{error}</p>}
+          {savedNotice && <p className="text-sm text-emerald-600 dark:text-emerald-400">{savedNotice}</p>}
         </div>
 
-        {/* Input */}
         <form
           onSubmit={(e) => {
             e.preventDefault()
             void sendQuestion(input, 'ask')
           }}
-          className="flex items-center gap-2 border-t border-white/10 p-3.5"
+          className="flex items-center gap-2 border-t border-black/10 p-3.5 dark:border-white/10"
         >
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask a question..."
-            className="flex-1 rounded-full border border-white/15 bg-black/35 px-4 py-2.5 text-sm text-white placeholder-white/40 outline-none focus:border-[#D5F45A]"
+            className="input-field flex-1 rounded-full py-2.5 text-sm"
           />
           <button
             type="submit"
