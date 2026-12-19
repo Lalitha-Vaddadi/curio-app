@@ -36,8 +36,8 @@ services:
         condition: service_healthy
     environment:
       APP_ENV: production
-      DATABASE_URL: postgresql+psycopg://neondb_owner:npg_M75GfIUPnXzC@ep-mute-union-bobai1c0-pooler.c-11.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-      REDIS_URL: rediss://default:gQAAAAAAAjGZAAIgcDFhMWM0OTRlZjA0OGE0MDRhOThkYWM4ZmE5NDAyN2JkZQ@leading-shad-143769.upstash.io:6379
+      DATABASE_URL: postgresql+psycopg://curio:${POSTGRES_PASSWORD}@postgres:5432/curio
+      REDIS_URL: redis://redis:6379/0
       JWT_SECRET: ${JWT_SECRET:?Set a strong random JWT_SECRET}
       CORS_ORIGINS: ${CORS_ORIGINS:-https://curio.example.com}
       WEB_CONCURRENCY: ${WEB_CONCURRENCY:-4}
