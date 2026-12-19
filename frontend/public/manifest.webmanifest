@@ -1,0 +1,19 @@
+{
+  "name": "Curio — Explore things that interest you.",
+  "short_name": "Curio",
+  "description": "Explore things that interest you. Short educational reels, active checks, saved folders, and AI study tutor.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0A0F",
+  "theme_color": "#0B0A0F",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

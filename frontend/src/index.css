@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+  }
+
+  body {
+    @apply bg-[#07060A] text-white transition-colors duration-200;
+  }
+}
+
+/* Atmospheric top aura matching Inspiration Images 1 & 2 */
+.aura-bg {
+  background:
+    radial-gradient(120% 55% at 15% 0%, rgba(214, 152, 255, 0.36) 0%, rgba(183, 86, 178, 0.16) 35%, rgba(11, 10, 15, 0) 70%),
+    radial-gradient(90% 45% at 85% 4%, rgba(251, 176, 146, 0.28) 0%, rgba(154, 91, 219, 0.12) 40%, rgba(11, 10, 15, 0) 75%),
+    #0b0a0f;
+}
+
+.aura-bg-light {
+  background:
+    radial-gradient(110% 45% at 20% 0%, rgba(214, 170, 255, 0.25) 0%, rgba(255, 255, 255, 0) 65%),
+    #f5f3ee;
+}
+
+/* Subtle notebook grid for Library folders (Inspiration Image 3) */
+.library-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+html:not(.dark) .library-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(20, 18, 24, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 18, 24, 0.055) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Frosted glass surface */
+.glass-card {
+  @apply border border-white/15 bg-white/[0.07] backdrop-blur-xl;
+}
+
+html:not(.dark) .glass-card {
+  @apply border-black/10 bg-white/80 backdrop-blur-xl;
+}
+
+/* Hide scrollbars while preserving touch/wheel scrolling */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
